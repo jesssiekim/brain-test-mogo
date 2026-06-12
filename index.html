@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뇌와 나의 세계 — 기말고사 모의고사</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif; background:#f2f2f2; color:#2d2d2d; font-size:15px; line-height:1.6; }
+  .wrap { max-width:1160px; margin:0 auto; padding:16px; }
+  .topbar { background:#fff; border:1px solid #ddd; border-radius:6px; padding:12px 18px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .topbar h1 { font-size:18px; margin:0; color:#1f6f7d; }
+  .topbar .sub { font-size:13px; color:#777; }
+  .timerbox { background:#fff; border:1px solid #d9d9d9; border-radius:6px; padding:8px 16px; font-size:14px; display:flex; align-items:center; gap:10px; }
+  .timerbox .label { color:#555; }
+  .timerbox .clock { font-weight:bold; font-size:18px; color:#1f6f7d; font-variant-numeric:tabular-nums; }
+  .timerbox.warn .clock { color:#c0392b; }
+  .progress-text { font-size:13px; color:#777; }
+  .qcard { display:flex; border:1px solid #c9d9dc; border-radius:4px; overflow:hidden; background:#d4eaee; margin-bottom:16px; }
+  .qmeta { width:130px; flex-shrink:0; background:#e9e9e9; color:#444; padding:14px 12px; font-size:13px; border-right:1px solid #d2d2d2; }
+  .qmeta .qnum { font-size:16px; }
+  .qmeta .qnum b { font-size:19px; }
+  .qmeta .status { margin-top:8px; color:#555; }
+  .qmeta .status.correct { color:#1c7a33; font-weight:bold; }
+  .qmeta .status.wrong { color:#c0392b; font-weight:bold; }
+  .qmeta .points { margin-top:6px; color:#666; font-size:12px; }
+  .qmeta .flag { margin-top:12px; color:#777; font-size:12px; cursor:pointer; }
+  .qmeta .flag:hover { color:#c0392b; }
+  .qmeta .flag.on { color:#c0392b; font-weight:bold; }
+  .qbody { flex:1; padding:18px 22px; }
+  .qtext { font-size:15.5px; margin-bottom:16px; line-height:1.7; }
+  .qtype-tag { display:inline-block; font-size:11px; background:#1f6f7d; color:#fff; border-radius:3px; padding:1px 7px; margin-right:8px; vertical-align:middle; }
+  .options { list-style:none; padding:0; margin:0; }
+  .options li { margin:7px 0; }
+  .options label { display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:4px 6px; border-radius:4px; }
+  .options label:hover { background:rgba(255,255,255,0.45); }
+  .options input { margin-top:4px; }
+  .opt-mark { margin-left:6px; font-weight:bold; }
+  .opt-mark.correct { color:#1c7a33; }
+  .opt-mark.wrong { color:#c0392b; }
+  .answerbox { background:#fdf6d8; border:1px solid #f0e4a8; color:#5b5320; padding:12px 18px; border-radius:4px; margin:0 0 8px 0; font-size:14.5px; }
+  .explainbox { background:#f4f9fa; border:1px solid #d6e6e9; color:#34555c; padding:10px 18px; border-radius:4px; margin-bottom:18px; font-size:13.5px; }
+  .explainbox b { color:#1f6f7d; }
+  .navrow { display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+  .btn { background:#2c8a9c; color:#fff; border:none; border-radius:4px; padding:9px 20px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .btn:hover { background:#24727f; }
+  .btn.grey { background:#888; }
+  .btn.grey:hover { background:#6f6f6f; }
+  .btn.big { padding:12px 34px; font-size:16px; }
+  .panel { background:#fff; border:1px solid #ddd; border-radius:6px; padding:30px 34px; max-width:780px; margin:30px auto; }
+  .panel h2 { color:#1f6f7d; margin-top:0; }
+  .panel ul { line-height:1.9; }
+  .panel .warn-note { background:#fdf6d8; border:1px solid #f0e4a8; color:#5b5320; padding:12px 16px; border-radius:4px; margin:16px 0; }
+  .center { text-align:center; }
+  .setgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+  .setcard { border:1px solid #cfe0e3; background:#eef7f8; border-radius:8px; padding:18px; text-align:center; cursor:pointer; transition:all .15s; }
+  .setcard:hover { background:#dceef0; border-color:#2c8a9c; }
+  .setcard .t { font-size:17px; font-weight:bold; color:#1f6f7d; }
+  .setcard .d { font-size:13px; color:#777; margin-top:4px; }
+  .scorebanner { text-align:center; padding:22px; border-radius:6px; margin-bottom:20px; background:#e8f4f6; border:1px solid #bcdce1; }
+  .scorebanner .big { font-size:42px; font-weight:bold; color:#1f6f7d; }
+  .scorebanner .pct { font-size:16px; color:#555; }
+  .review-head { display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px; }
+  .review-head h3 { margin:0; color:#1f6f7d; }
+  .hidden { display:none; }
+  .filter-row { margin-bottom:12px; font-size:14px; }
+  .filter-row label { margin-right:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 시작 화면 -->
+  <div id="startScreen" class="panel">
+    <h2>뇌와 나의 세계 — 기말고사 모의고사</h2>
+    <p>중간고사 이후 강의(W9~W14) 범위의 연습 시험입니다. 실제 온라인 시험과 동일한 화면·진행 방식이며, 4개 세트 중 하나를 골라 응시할 수 있습니다.</p>
+    <ul>
+      <li><b>문항 수</b> : 세트당 50문항 (객관식 선다형 + O/X)</li>
+      <li><b>시험 범위</b> : 알츠하이머 · 뇌발달 · 신경발달장애 · 노화 · 중독 · 뉴로마케팅/신경경제/신경재무</li>
+      <li><b>응시 시간</b> : 25분 (시간 경과 후 자동 마감)</li>
+      <li><b>진행 방식</b> : 1페이지에 1문항씩 제시. <b>문제 풀이 후 되돌아갈 수 없습니다.</b></li>
+    </ul>
+    <div class="warn-note">⚠️ 세트를 선택하면 타이머가 작동합니다. 25분이 지나면 푼 곳까지 자동 제출됩니다. <b>다음 페이지</b>를 누르면 이전 문항으로 돌아갈 수 없습니다.</div>
+    <div class="setgrid">
+      <div class="setcard" onclick="startExam(1)"><div class="t">세트 1 시작 ▶</div><div class="d">50문항 · 25분</div></div>
+      <div class="setcard" onclick="startExam(2)"><div class="t">세트 2 시작 ▶</div><div class="d">50문항 · 25분</div></div>
+      <div class="setcard" onclick="startExam(3)"><div class="t">세트 3 시작 ▶</div><div class="d">50문항 · 25분</div></div>
+      <div class="setcard" onclick="startExam(4)"><div class="t">세트 4 시작 ▶</div><div class="d">50문항 · 25분</div></div>
+    </div>
+  </div>
+
+  <!-- 시험 화면 -->
+  <div id="examScreen" class="hidden">
+    <div class="topbar">
+      <div><h1 id="examTitle">뇌와 나의 세계 — 기말고사</h1><div class="sub" id="examSub"></div></div>
+      <div class="timerbox" id="timerBox"><span class="label">남은 시간</span><span class="clock" id="clock">25:00</span></div>
+    </div>
+    <div class="progress-text" id="progressText" style="margin:0 4px 10px;"></div>
+    <div id="questionArea"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="resultScreen" class="hidden">
+    <div class="topbar"><h1 id="resultTitle">채점 결과</h1></div>
+    <div class="scorebanner">
+      <div class="big" id="scoreText">0 / 50</div>
+      <div class="pct" id="pctText"></div>
+      <div class="pct" id="timeUsedText" style="margin-top:6px;"></div>
+    </div>
+    <div class="review-head">
+      <h3>문항별 정답 및 해설</h3>
+      <button class="btn grey" onclick="location.reload()">처음으로 / 다른 세트 ↻</button>
+    </div>
+    <div class="filter-row">
+      <label><input type="radio" name="filter" value="all" checked onchange="renderReview()"> 전체 보기</label>
+      <label><input type="radio" name="filter" value="wrong" onchange="renderReview()"> 틀린 문항만</label>
+    </div>
+    <div id="reviewArea"></div>
+  </div>
+
+</div>
+<script>
+/* 뇌와 나의 세계 — 기말고사 모의고사 4세트 (각 50문항) */
+const SETS = {
+/* ====================== SET 1 ====================== */
+1: [
+  { type:'ox', q:"열쇠를 어디 두었는지, 친구 이름이 기억나지 않는 정도의 건망증은 치매(Dementia)의 증상으로 분류된다.",
+    o:["O","X"], a:1, ex:"일반적 노화에서 나타나는 단순 건망증은 치매의 증상이 아니다. 치매는 일상생활을 방해하는 인지기능 감퇴를 동반한다." },
+  { type:'mc', q:"치매 원인별 비율에서 가장 큰 비중을 차지하는 것은?",
+    o:["혈관성 치매 (20~30%)","알츠하이머 치매 (50~60%)","루이 소체 치매","전두측두엽 치매"], a:1,
+    ex:"알츠하이머 치매가 50~60%로 가장 높고, 혈관성 치매가 20~30%로 그 다음이다." },
+  { type:'mc', q:"2024 NIA-AA 프레임워크에서 'I'(Inflammation, 염증) 범주에 신규로 추가된 바이오마커는?",
+    o:["NfL","p-tau217","GFAP","Aβ42/40"], a:2,
+    ex:"GFAP(성상세포 활성화 마커)가 2024 NIA-AA에서 염증(I) 범주로 신규 추가되었다. NfL은 신경손상(N) 마커다." },
+  { type:'ox', q:"혈장 p-tau217은 아밀로이드 PET보다 더 일찍 변화를 감지할 수 있다.",
+    o:["O","X"], a:0, ex:"2024 NIA-AA 변경점: 혈장 p-tau217(Core 1)은 아밀로이드 PET보다 더 일찍 변화한다." },
+  { type:'mc', q:"알츠하이머에서 구조적 위축이 가장 먼저 시작되는 뇌 영역은?",
+    o:["전두엽","내후각피질과 해마","후두엽","소뇌"], a:1,
+    ex:"내후각피질(entorhinal cortex)과 해마(hippocampus)가 가장 먼저 위축되며, 해마 위축은 초기 지표다." },
+  { type:'mc', q:"다음 중 타우(Tau) 단백질에 대한 설명으로 옳지 않은 것은?",
+    o:["미세소관을 안정시키는 핵심 구조 단백질이다","과인산화되면 신경섬유다발(NFT)을 형성한다","타우 병리는 인지 저하와 직접적으로 상관된다(Braak 병기)","아밀로이드보다 항상 먼저 축적되어 가장 이른 바이오마커다"], a:3,
+    ex:"가장 이른 변화를 보이는 핵심 바이오마커는 아밀로이드/p-tau217이며, 타우 PET 병기상 타우는 아밀로이드 이후 확산된다." },
+  { type:'ox', q:"레카네맙(Leqembi)과 도나네맙(Kisunla)은 증상 완화제가 아니라 아밀로이드 베타 축적을 막는 단일클론항체 치료제다.",
+    o:["O","X"], a:0, ex:"두 약물 모두 아밀로이드를 표적하는 근본 원인 치료제다. 콜린에스테라아제 억제제·메만틴은 증상 완화 목적이다." },
+  { type:'mc', q:"Sea Hero Quest 공간 탐색 게임 연구(n=27,108)에서 수행 능력이 떨어진 집단은?",
+    o:["APOE4 유전자 보유자","여성 참가자 전체","60세 이상 전체","교육 수준이 낮은 집단"], a:0,
+    ex:"APOE4 보유자의 수행이 떨어졌고, ε4 보유자는 경로 이탈·경계 선호를 보여 조기 진단 마커로서 가치가 있다." },
+  { type:'mc', q:"공간 탐색에서 외부 단서(벽 표지 등)를 기준으로 위치를 기억하며 해마에 의존하는 방식은?",
+    o:["Egocentric navigation","Allocentric navigation","Procedural navigation","Semantic navigation"], a:1,
+    ex:"Allocentric은 외부 단서 기준(해마 의존), Egocentric은 자기 몸/출발점 기준 경로 기억(두정엽 의존)이다." },
+  { type:'mc', q:"항아밀로이드 항체 치료 시 주요 부작용으로 MRI 모니터링이 필요한 것은?",
+    o:["ARIA (뇌부종·미세출혈)","NFT 형성","CGG 반복 증가","DMN 연결 강화"], a:0,
+    ex:"ARIA(Amyloid-Related Imaging Abnormalities)는 뇌부종·미세출혈로 나타나는 항아밀로이드 항체의 주요 부작용이다." },
+  { type:'ox', q:"인간 태아는 두뇌의 약 75%가 완성된 상태로 태어나며, 출생 후 25%가 추가로 성장한다.",
+    o:["O","X"], a:1, ex:"반대다. 태아는 약 25%만 완성된 채 태어나고, 출생 후 환경과 상호작용하며 나머지 75%를 완성한다." },
+  { type:'mc', q:"Gao et al.(2015) 연구가 밝힌 생후 1년 내 신경망 발달 순서로 옳은 것은?",
+    o:["집행기능(FPN) → 시각·DMN → 감각/운동","감각/운동·청각 → 시각·주의·DMN → 집행기능(FPN)","DMN → 감각/운동 → 집행기능","시각 → 청각 → 감각/운동"], a:1,
+    ex:"① 1차 감각/운동·청각 연결망 → ② 시각·주의·DMN → ③ 집행기능 관련 신경망(FPN) 순으로 발달한다." },
+  { type:'mc', q:"회색질(Gray matter)과 백색질(White matter)에 대한 설명 중 틀린 것은?",
+    o:["회색질은 뉴런과 신경교세포로 구성되어 정보처리를 담당한다","백색질은 신경섬유 궤도로 구성되어 신호를 전달한다","회색질은 생애 내내 지속적으로 증가하기만 한다","백색질은 생애 초기부터 점진적으로 증가해 30대에 최대가 된다"], a:2,
+    ex:"회색질은 출생 후 빠르게 성장하다가 청소년기에 감소한다. 지속적으로 증가하기만 하는 것은 백색질 쪽 설명이다." },
+  { type:'ox', q:"경험 의존적 시냅스 가지치기(synaptic pruning)는 많이 사용되는 연결을 제거하는 현상이다.",
+    o:["O","X"], a:1, ex:"반대다. 많이 사용되는 연결은 강화되고, 적게 사용되는 연결이 퇴화(가지치기)된다." },
+  { type:'mc', q:"청소년기 뇌 발달에서 정서 자극과 보상에 과민하게 반응하도록 만드는 과활성 영역은?",
+    o:["편도체와 선조체","외측전전두피질","측두두정접합(TPJ)","소뇌"], a:0,
+    ex:"청소년기에는 편도체(정서)와 선조체(보상)에서 과활성이 나타나 정서·보상에 과민하게 반응한다." },
+  { type:'mc', q:"Farroni et al.(2013) 사회적 두뇌 발달 연구(fNIRS)의 결과로 옳은 것은?",
+    o:["기계적 비사회적 자극에 대한 반응이 더 높았다","측두피질이 사회적 자극에 더 높게 반응하며, 그 선택성은 시간연령 증가와 함께 강해졌다","출생 직후에는 사회적 두뇌가 전혀 기능하지 않았다","사회적 반응은 경험과 무관하게 고정되어 있다"], a:1,
+    ex:"측두피질이 사회적 비디오에 더 높게 반응했고, 그 선택적 반응은 신생아의 연령 증가와 함께 강해졌다. 출생부터 사회적 두뇌 일부가 기능하며 경험의 영향을 받는다." },
+  { type:'mc', q:"청소년기 백색질 부피 증가와 빠르고 효율적인 정보 전달의 직접적 원인은?",
+    o:["시냅스 수 증가","수초화(myelination)에 의한 축삭 지름 증가","회색질 두께 증가","편도체 부피 감소"], a:1,
+    ex:"수초화로 축삭 지름이 커지면서 백색질 부피가 증가하고 신경신호 전달이 빠르고 효율적으로 이루어진다." },
+  { type:'mc', q:"DSM-5의 신경발달장애 5가지 유형에 해당하지 않는 것은?",
+    o:["지적장애","자폐 스펙트럼 장애(ASD)","조현병(Schizophrenia)","주의력결핍 과잉행동장애(ADHD)"], a:2,
+    ex:"DSM-5 신경발달장애 5유형: 지적장애, 의사소통장애, 자폐 스펙트럼 장애, ADHD, 특정학습장애. 조현병은 포함되지 않는다." },
+  { type:'ox', q:"읽기장애(난독증)는 지능이 낮거나 정서적 문제가 있기 때문에 발생하는 장애다.",
+    o:["O","X"], a:1, ex:"특정학습장애는 정상적인 지능과 정서를 갖추고도, 지능 수준에 비해 읽기·쓰기·산술 학습에 지속적 어려움을 보이는 장애다." },
+  { type:'mc', q:"언어 처리와 관련된 Planum temporale(편평측두 영역)에서 정상인이 보이는 패턴은?",
+    o:["좌측 > 우측 (좌우 비대칭)","우측 > 좌측","좌우 대칭 (비대칭 없음)","전두엽 > 측두엽"], a:0,
+    ex:"정상인은 좌측 Planum temporale > 우측의 비대칭을 보인다. 읽기장애에서는 비대칭이 사라지거나 우>좌 패턴이 나타난다." },
+  { type:'mc', q:"읽기 능력이 뛰어난 사람이 글을 읽을 때 상대적으로 더 활성화되는 뇌 영역은?",
+    o:["전두엽","후두-측두 영역 (occipital-temporal area)","우반구 전체","소뇌"], a:1,
+    ex:"읽기 능력이 뛰어난 사람은 빠른 단어재인을 담당하는 후두-측두 영역이 더 활성화된다. 읽기장애인은 전두엽·우반구를 더 많이 사용해 보상한다." },
+  { type:'ox', q:"ADHD 진단을 위해서는 증상이 12세 이전에 나타나야 한다.",
+    o:["O","X"], a:0, ex:"DSM-5 기준상 ADHD 증상은 12세 이전에 나타나야 하며, 적어도 두 상황(예: 학교와 집)에서 관찰되어야 한다." },
+  { type:'mc', q:"ADHD DSM 하위 유형 중 가장 흔하고 가장 심한 경우에 해당하는 유형은?",
+    o:["주의력 결핍 우세형(ADHD-I)","과잉행동-충동성 우세형(ADHD-HI)","혼합형(ADHD-C)","조용한 ADHD"], a:2,
+    ex:"혼합형(ADHD-C)은 두 기준을 모두 충족하며 가장 흔하고 가장 심한 경우다." },
+  { type:'mc', q:"취약 X 증후군(Fragile X Syndrome)의 직접적 원인으로 옳은 것은?",
+    o:["21번 염색체 삼염색체","FMR1 유전자의 CGG 과다반복(>200)으로 인한 FMRP 결핍","도파민 수용체 과다","해마 부피 증가"], a:1,
+    ex:"X 염색체의 FMR1 유전자에서 CGG가 200회 이상 과다반복되면 FMRP(지능 단백질)가 결핍되어 발달장애(FXS)가 발생한다." },
+  { type:'mc', q:"Kim et al. 연구에서 FMRP(지능 단백질) 수치가 낮을수록 나타난 결과는?",
+    o:["편도체가 비정상적으로 기능하고 불안 수준이 높아짐","두정엽 활성화가 증가함","읽기 능력이 향상됨","도파민 분비가 증가함"], a:0,
+    ex:"FMRP 수치가 낮을수록 편도체가 비정상적으로 기능했고, 편도체 기능이 낮을수록 불안 수준이 높았다(유전→뇌→감정 경로)." },
+  { type:'mc', q:"HAROLD 모델(Cabeza, 2002)의 핵심 주장으로 옳은 것은?",
+    o:["노인에게서 나타나는 반구 비대칭의 감소가 저하된 인지기능을 보상하는 기제다","노화하면 좌반구만 활성화된다","양반구 활성화는 항상 비효율의 증거다","노인은 전두엽을 전혀 사용하지 않는다"], a:0,
+    ex:"HAROLD(Hemispheric Asymmetry Reduction in OLDer adults): 노인의 반구 비대칭 감소(양반구 활성화)는 보상 기제다." },
+  { type:'ox', q:"현재 주류 견해는 노인의 양반구 활성화가 인지 기능을 돕는 보상적(GOOD) 역할을 한다고 본다.",
+    o:["O","X"], a:0, ex:"Park & Reuter-Lorenz(2009) 등 다수 증거가 노인의 양반구 활성화를 인지 기능을 지원하는 보상 역할로 본다." },
+  { type:'mc', q:"CRUNCH 모델(Compensation-Related Utilization of Neural Circuits)의 제안자는?",
+    o:["Cabeza","Reuter-Lorenz","Logan","Buckner"], a:1,
+    ex:"CRUNCH 모델은 Reuter-Lorenz(2002)가 제안했다. 노인 뇌는 추가 신경망을 동원해 신경학적 저하에 적응한다." },
+  { type:'mc', q:"STAC 모델(Scaffolding Theory of Cognitive Age)의 핵심으로 옳은 것은?",
+    o:["보상은 오직 노화에 따른 뇌 손상에만 국한된 반응이다","보상적 비계(scaffolding)는 도전에 대한 뇌의 일반적 반응이며, 젊은이·노인·도전받는 사람 모두에 적용된다","노인은 비계를 전혀 사용하지 못한다","양반구 활성화가 보상의 유일한 형태다"], a:1,
+    ex:"STAC은 보상적 비계가 노화에 국한되지 않고 뇌가 도전에 반응하는 일반적 방식이며, 초기 비계가 이차 회로로 유지된다고 본다." },
+  { type:'ox', q:"젊은 성인은 언어적 작업기억 수행 시 우반구 편재화를 보이고, 노인은 좌반구로 집중된다.",
+    o:["O","X"], a:1, ex:"반대다. 젊은 성인은 좌반구 편재화(unilateral)를 보이고, 노인은 추가적인 우반구 활성화로 양반구 패턴을 보인다." },
+  { type:'mc', q:"세 노화 모델에 대한 설명 중 옳지 않은 것은?",
+    o:["HAROLD는 반구 비대칭 감소를 보상 기제로 본다","CRUNCH는 양반구 활성화만이 보상의 유일한 형태라고 본다","STAC은 초기 비계가 이차 회로로 남는다고 본다","세 모델 모두 인지 노화의 완전한 설명은 아니며 초기 발전 단계에 있다"], a:1,
+    ex:"CRUNCH는 양반구 활성화가 보상의 '유일한' 형태가 아님을 시사한다(추가 신경망 동원도 포함). 따라서 ②가 틀린 설명이다." },
+  { type:'mc', q:"도파민에 대한 현대적 이해(진실)로 가장 적절한 것은?",
+    o:["도파민은 곧 쾌락이며 많이 나올수록 더 행복하다","도파민은 쾌락보다 동기(Wanting)·보상예측오차(RPE)에 더 깊이 관여한다","도파민이 차단되면 좋아함(Liking)도 완전히 사라진다","도파민은 학습과 무관하다"], a:1,
+    ex:"도파민 = 동기(Motivation) + 보상예측오차(RPE). 쾌락보다 '원함/학습 신호'를 조절한다." },
+  { type:'ox', q:"Berridge 연구에서 도파민이 손상·차단되어도 '좋아함(Liking)' 반응은 남을 수 있다.",
+    o:["O","X"], a:0, ex:"맛 반응 실험에서 도파민이 거의 없어도 정상적 '좋아함' 반응이 가능했다. 도파민은 '원함(Wanting)'에 더 관여한다." },
+  { type:'mc', q:"Olds & Milner(1954)의 ICSS(자기자극) 실험이 최초로 증명한 것은?",
+    o:["도파민이 쾌락 호르몬임","뇌의 특정 부위 자극이 강화물(reinforcer)로 작동함","해마가 기억을 담당함","수면이 기억을 응고시킴"], a:1,
+    ex:"쥐가 레버로 특정 뇌 부위 자극을 스스로 획득(최대 7,000회/시간)하며, 뇌 자극이 강화물로 작동함을 최초로 증명했다." },
+  { type:'mc', q:"보상 예측 오류(RPE)를 나타내는 공식으로 옳은 것은?",
+    o:["RPE = 기대 보상 − 실제 보상","RPE = 실제 보상 − 기대 보상","RPE = 실제 보상 × 기대 보상","RPE = 1/(1+kD)"], a:1,
+    ex:"RPE = 실제 보상 − 기대 보상. 양(+)이면 학습 강화, 음(−)이면 기대 수정." },
+  { type:'mc', q:"청소년이 중독에 더 취약한 이유(Steinberg, 2010; Galván, 2006)로 옳은 것은?",
+    o:["엔진(NAcc)이 미성숙하고 브레이크(PFC)가 과활성이라서","엔진(NAcc)은 성숙·과민한데 브레이크(PFC)는 아직 미성숙(공사 중)이라서","엔진과 브레이크가 모두 완성되어서","도파민이 전혀 분비되지 않아서"], a:1,
+    ex:"액셀(NAcc)은 완전 장착·과민한데 브레이크(PFC/OFC)는 아직 공사 중이라 '한 편만 더'가 구조적으로 쉬워진다." },
+  { type:'ox', q:"쥐 공원(Rat Park) 실험은 '중독의 반대말은 연결(connection)'이라는 관점을 뒷받침한다.",
+    o:["O","X"], a:0, ex:"고립된 쥐는 모르핀 소비가 19배 많았고, 쥐 공원으로 옮기자 소비가 감소했다. 환경(연결)의 차이가 중독의 차이를 만든다." },
+  { type:'mc', q:"Shiv & Fedorikhin(1999) 실험에서 7자리 숫자 암기로 처리 용량이 포화되면?",
+    o:["과일 샐러드 선택이 증가한다","초콜릿 케이크(충동) 선택 비율이 현저히 증가한다(약 41%→63%)","선택에 변화가 없다","반응 속도가 느려질 뿐 선택은 동일하다"], a:1,
+    ex:"DLPFC(처리 용량)가 포화되면 vmPFC(가치/충동) 제어가 약해져 충동적 선택(케이크)이 증가한다." },
+  { type:'mc', q:"전두엽 4대 모듈(Menon, 2021) 중 '멈춤(억제)' 트리거, 즉 정지 버튼 역할을 하는 영역은?",
+    o:["DLPFC","IFG (하전두이랑)","ACC","vmPFC"], a:1,
+    ex:"IFG는 멈춤(억제) 트리거(정지 버튼). DLPFC=처리 용량, ACC=충돌·오류 감지(경고등), vmPFC=가치 계산기." },
+  { type:'ox', q:"신경가소성의 헵의 법칙(Hebb's Law)은 \"함께 발화하는 세포는 서로 연결된다\"이다.",
+    o:["O","X"], a:0, ex:"Hebbian Learning: Cells that fire together, wire together. 반복된 행동이 해당 회로의 시냅스를 강화한다." },
+  { type:'mc', q:"다음 중 뉴로마케팅에서 주로 사용하는 도구가 아닌 것은?",
+    o:["시선 추적기(Eye Tracking)","EEG(뇌파)","fMRI","혈액 검사(Blood test)"], a:3,
+    ex:"뉴로마케팅 3대 도구는 fMRI, EEG, Eye-Tracking이다. 혈액 검사는 해당하지 않는다." },
+  { type:'mc', q:"McClure et al.(2004) 코카콜라 vs 펩시 연구에서, 브랜드를 '알고' 마실 때만 추가로 활성화된 영역은?",
+    o:["일차 시각피질","중뇌·전전두엽·해마(정서·기억 처리)","소뇌","후두엽"], a:1,
+    ex:"브랜드를 모를 때는 둘 다 vmPFC만 활성화됐지만, 코카콜라 브랜드를 알 때는 정서·기억을 담당하는 중뇌·전전두엽·해마가 추가 활성화됐다." },
+  { type:'ox', q:"Knutson et al.(2007) 연구에서 과도한 가격은 리스크로 인식되어 Insula(섬엽)가 활성화된다.",
+    o:["O","X"], a:0, ex:"NAcc는 매력적 상품(이득 기대) 시, Insula는 과도한 가격(손실/리스크 인식) 시 활성화되며 구매 의사결정을 예측한다." },
+  { type:'mc', q:"다음 중 전망이론(Prospect Theory)의 핵심 개념이 아닌 것은?",
+    o:["준거점(Reference Point)","손실 회피(Loss Aversion)","민감도 감소(Diminishing Sensitivity)","완전한 정보 접근(Perfect Information)"], a:3,
+    ex:"전망이론의 핵심은 준거점·손실회피·민감도 감소다. '완전한 정보 접근'은 전통 경제학의 호모 에코노미쿠스 가정이다." },
+  { type:'ox', q:"기대효용이론(Expected Utility Theory)은 같은 금액이라도 손실을 이익보다 더 민감하게 느낀다고 본다.",
+    o:["O","X"], a:1, ex:"그것은 전망이론의 손실 회피(Loss Aversion) 개념이다. 기대효용이론은 합리적 인간이 효용을 극대화한다고 가정한다." },
+  { type:'mc', q:"최후통첩 게임(Sanfey et al., 2003)에서 불공정한 제안을 받을 때 활성화가 증가하는 영역은?",
+    o:["섬엽(Insula)","해마","소뇌","후두엽"], a:0,
+    ex:"불공정한 제안 시 섬엽(Insula) 활성화가 증가하며, 불공정 비율이 커질수록 더 증가한다(부정적 감정·불공정에 대한 반감)." },
+  { type:'mc', q:"넛지 이론(Nudge Theory)을 제안한 학자로 옳은 것은?",
+    o:["Daniel Kahneman & Amos Tversky","Richard Thaler & Cass Sunstein","Robert Shiller & Herbert Simon","Knutson & Berridge"], a:1,
+    ex:"넛지 이론은 Richard Thaler와 Cass Sunstein이 제안했다. 강요가 아닌 선택설계를 통한 부드러운 개입이다." },
+  { type:'mc', q:"손실 회피의 신경학적 기제 연구(Tom et al., 2007)의 결과로 옳은 것은?",
+    o:["손실 크기가 증가하면 가치평가 영역 활성화가 증가한다","손실 크기가 증가하면 가치평가 영역(VStr, vmPFC 등) 활성화가 감소한다","편도체가 손실에 강하게 반응한다","이득과 손실에 동일하게 반응한다"], a:1,
+    ex:"잠재적 이득 증가 시 가치평가 영역 활성화가 증가하고, 손실 증가 시에는 같은 영역의 활성화가 감소했다(별도 정서 영역의 유의미한 변화 없음)." },
+  { type:'ox', q:"Risk(위험)와 Ambiguity(모호성)는 동일한 신경학적 기제를 통해 처리되는 불확실성이다.",
+    o:["O","X"], a:1, ex:"Huettel et al.(2006): Risk와 Ambiguity는 각각 다른 신경학적 기제(pIFC, pPAR 등)를 보이는 별개의 Uncertainty임이 확인됐다." },
+  { type:'mc', q:"지연 할인(Delay Discounting)의 쌍곡선 함수 SV = 1/(1+kD)에서 k가 의미하는 것은?",
+    o:["주관적 가치","지연 시간","가치가 할인되는 비율(할인율)","보상의 크기"], a:2,
+    ex:"SV=주관적 가치, D=지연 시간, k=할인율(가치가 할인되는 비율, 기울기)이다." },
+],
+/* ====================== SET 2 ====================== */
+2: [
+  { type:'mc', q:"바이오마커(Biomarker)가 갖춰야 할 조건으로 옳지 않은 것은?",
+    o:["안정적이고 재현 가능할 것","비침습적이고 측정이 간편할 것","측정 비용이 높을 것","쉽게 이용·접근 가능할 것"], a:2,
+    ex:"바이오마커의 조건은 안정성/재현, 비침습적, 간편함, '낮은 비용', 접근 용이성이다. 비용이 높을 것은 조건이 아니다." },
+  { type:'ox', q:"알츠하이머 치매는 신경계의 기본 단위인 '뉴런'의 기능이상에서 시작된다.",
+    o:["O","X"], a:0, ex:"알츠하이머는 뉴런의 기능이상에서 시작되며, 아밀로이드·타우 병리가 신경세포를 손상시킨다." },
+  { type:'mc', q:"전통적 ATN 접근법이 최근 확장된 프레임워크는?",
+    o:["AT1T2NISV","ABCDE","TNM","CSF-only"], a:0,
+    ex:"전통적 A(amyloid)·T(tau)·N(neurodegeneration)에서 최근 AT₁T₂NISV(I=염증, S=α-synuclein, V=혈관)로 확장됐다." },
+  { type:'mc', q:"Core 1(진단) 바이오마커에서 가장 조기에 변화하는 p-tau 위치는?",
+    o:["p-tau181","p-tau231","p-tau217","p-tau205"], a:2,
+    ex:"217번 위치(p-tau217)가 가장 조기에 변화하는 Core 1 바이오마커다." },
+  { type:'ox', q:"NfL(Neurofilament Light)은 신경퇴행(N) 마커로 후기까지 상승이 지속된다.",
+    o:["O","X"], a:0, ex:"NfL은 신경손상/신경퇴행(N) 마커로 병의 후기까지 상승이 지속된다." },
+  { type:'mc', q:"알츠하이머 환자에서 FDG-PET상 현저한 포도당 대사 저하가 나타나는 영역은?",
+    o:["측두-두정엽, 후대상피질","일차 운동피질","소뇌","후각망울"], a:0,
+    ex:"알츠하이머는 측두-두정엽과 후대상피질에서 현저한 포도당 대사 저하를 보이며, MCI 단계에서도 검출돼 조기 진단에 유용하다." },
+  { type:'mc', q:"기본모드네트워크(DMN)에 대한 설명으로 옳은 것은?",
+    o:["알츠하이머에서 DMN 연결 약화는 구조적 변성보다 늦게 나타난다","DMN은 뇌가 과제를 수행할 때만 활성화된다","알츠하이머에서 DMN 연결 약화는 구조적 변성보다 먼저 나타난다","DMN은 타우 축적과 무관하다"], a:2,
+    ex:"DMN은 쉴 때도 활성화되며, 알츠하이머에서 DMN 연결 약화는 구조적 변성보다 먼저 나타난다." },
+  { type:'mc', q:"APOE4 유전자에 대한 설명으로 옳지 않은 것은?",
+    o:["Aβ 청소율을 증가시킨다","Aβ 응집을 증가시킨다","타우 매개 신경퇴행을 증가시킨다","포도당 대사 감소에 관여한다"], a:0,
+    ex:"APOE4는 Aβ 청소율을 '감소'시키고 응집을 증가시킨다. 청소율을 증가시킨다는 설명은 틀렸다." },
+  { type:'ox', q:"확산텐서영상(DTI)은 백질 신경섬유다발의 물 분자 확산 방향을 측정해 신경 연결의 완전성을 평가한다.",
+    o:["O","X"], a:0, ex:"DTI는 백질의 물 분자 확산을 측정해 신경 연결의 완전성(integrity)을 평가한다. MCI·알츠하이머는 낮은 백질 연결도를 보인다." },
+  { type:'mc', q:"2024 NIA-AA Stage 분류에서 'Stage 0'에 해당하는 것은?",
+    o:["객관적 인지 저하가 있는 단계","바이오마커 음성(유전적 AD 위험군, 예: 다운증후군)","말기 알츠하이머","경도인지장애(MCI)"], a:1,
+    ex:"Stage 0은 바이오마커 음성으로 유전적 AD 위험군(예: 다운증후군)에 적용된다." },
+  { type:'mc', q:"생후 2년 영아의 피질 부피는 성인 두뇌의 약 몇 %인가?",
+    o:["35%","50%","80%","100%"], a:2,
+    ex:"생후 2-3주는 35%, 생후 1년은 출생 시의 두 배, 생후 2년은 성인 두뇌 부피의 약 80%다." },
+  { type:'ox', q:"백색질은 출생 후 1년 동안 가장 빠르게 성장하고 청소년기에 감소한다.",
+    o:["O","X"], a:1, ex:"그것은 회색질의 특징이다. 백색질은 생애 초기부터 점진적으로 증가해 30대에 최대가 된다." },
+  { type:'mc', q:"Brown & Jernigan(2012) 연구에서 4~6세에 나타나는 변화는?",
+    o:["전체 피질 표면적 감소","피질 표면적의 급속한 팽창(전두·측두 연합피질)","해마 위축","백질 소실"], a:1,
+    ex:"4~6세에는 전두·측두 연합피질 등 고차 피질에서 피질 표면적의 급속한 팽창이 나타난다." },
+  { type:'mc', q:"다음 중 집행기능(executive functions)에 해당하지 않는 것은?",
+    o:["지속적 주의","작업기억(WM)","과제 전환","자동적 반사 반응"], a:3,
+    ex:"집행기능은 자동적 반응(습관)을 '통제'하는 기능이다. 자동적 반사 반응 자체는 집행기능이 아니다." },
+  { type:'ox', q:"피질 회색질 두께의 감소는 심층부 백질 통로가 수초화되면서 나타난다.",
+    o:["O","X"], a:0, ex:"회색질 두께 감소는 피질 심층부의 백질 통로가 수초화(백질화)되면서 나타나며, 신경 전달 속도를 비약적으로 증가시킨다." },
+  { type:'mc', q:"시상(Thalamus)의 기능으로 옳은 것은?",
+    o:["후각을 제외한 모든 감각 신호를 중계한다","운동 명령만 전달한다","호르몬을 분비한다","기억을 저장한다"], a:0,
+    ex:"시상은 후각을 제외한 모든 감각기관의 신호를 중계한다. 시상과 시상하부가 간뇌를 구성한다." },
+  { type:'mc', q:"청소년기 사회인지(마음이론) 관련 영역(TPJ, ATS, pSTS 등)의 활성화 패턴은?",
+    o:["청소년기에 매우 높은 활성화","청소년기에 낮은 활성화 패턴","연령과 무관하게 일정","활성화가 전혀 없음"], a:1,
+    ex:"마음이론 관련 사회인지 영역(pSTS, TPJ, ATS)은 청소년기에 낮은 활성화 패턴을 보인다." },
+  { type:'mc', q:"지적장애(Intellectual Disability)의 진단 기준으로 옳은 것은?",
+    o:["IQ 70 미만, 만 18세 이전 발병","IQ 85 미만, 성인기 발병","IQ 100 미만","연령 무관, IQ 90 미만"], a:0,
+    ex:"지적장애는 표준화 지능검사 IQ 70 미만이며 적응기능에 결함을 보이고 만 18세 이전에 발병한다." },
+  { type:'ox', q:"매튜효과(Matthew effect)는 시간이 지나면서 읽기 능력이 뛰어난 아동과 떨어지는 아동 간의 격차가 점차 커지는 현상이다.",
+    o:["O","X"], a:0, ex:"매튜효과는 시간이 지날수록 읽기 능력 격차가 벌어지는 현상이다(McNamara et al., 2011)." },
+  { type:'mc', q:"읽기 관련 뇌 영역 중 '단어분석'과 관련된 곳은?",
+    o:["하전두이랑(Inferior frontal gyrus)","소뇌","후두엽 일차시각피질","편도체"], a:0,
+    ex:"하전두이랑은 단어분석, 두정-측두 영역은 음성학적 처리, 후두-측두 영역은 빠른 단어재인과 관련된다." },
+  { type:'mc', q:"Simos et al.(2002) 음운 처리 훈련 개입 연구의 결과로 옳은 것은?",
+    o:["개입 후 뇌 활성화 변화는 없었다","개입 후 좌반구 후두엽 활성화가 우반구보다 증가했다","개입은 행동만 바꾸고 뇌는 바꾸지 못했다","개입 후 우반구만 활성화됐다"], a:1,
+    ex:"8주 음운 처리 훈련 후 단어 정확성이 향상되고 좌반구 후두엽 활성화가 증가해, 심리학적 개입이 뇌 발달에 영향을 줄 수 있음을 보였다." },
+  { type:'ox', q:"ADHD 증상은 적어도 두 가지 이상의 상황(예: 학교와 집)에서 광범위하게 관찰되어야 한다.",
+    o:["O","X"], a:0, ex:"DSM-5 기준상 증상은 두 가지 이상 상황에서 관찰되고, 사회적·학업적 기능을 방해해야 한다." },
+  { type:'mc', q:"ADHD 쌍생아 연구에서 보고된 유전가능성 추정치는?",
+    o:["약 .20~.30","약 .50","약 .80~.90","유전성 없음"], a:2,
+    ex:"ADHD 쌍생아 연구의 유전가능성 추정치는 .80~.90으로 매우 높다." },
+  { type:'mc', q:"ADHD 신경생물학적 이상에서 부족하다고 알려진 신경전달물질은?",
+    o:["세로토닌과 GABA","도파민과 노르에피네프린","글루타메이트와 아세틸콜린","히스타민과 멜라토닌"], a:1,
+    ex:"ADHD는 도파민과 노르에피네프린의 부족과 관련되며, 이 회로는 집행기능·보상기제·각성과 연결된다." },
+  { type:'mc', q:"Rivera et al.(2002) 연구에서 FXS 아동의 산술 기능 저하와 직접 관련된 뇌 영역은?",
+    o:["두정엽(Parietal)","소뇌","후두엽","측좌핵"], a:0,
+    ex:"정상 아동은 어려운 연산 시 두정엽 활성화가 증가했지만, FXS 아동은 난이도에 따른 두정엽 기능 증가가 나타나지 않았다." },
+  { type:'mc', q:"Logan et al.(2002) 연구 결과로 옳은 것은?",
+    o:["젊은이는 양반구, 노인은 좌반구 편재화를 보였다","젊은이는 강한 좌반구 편재화, 노인은 강한 양반구 활성화를 보였다","젊은이와 노인의 활성화가 동일했다","노인은 활성화가 전혀 없었다"], a:1,
+    ex:"젊은 성인은 강하게 좌반구 편재화된 활성화를, 노인은 강한 양반구 활성화를 보였다(보상의 한 형태)." },
+  { type:'ox', q:"ACC(전측 대상 피질)는 전전두엽과 함께 집행기능(executive control)과 관련된 영역이다.",
+    o:["O","X"], a:0, ex:"ACC는 전전두엽과 함께 집행기능과 연결된다." },
+  { type:'mc', q:"HAROLD 모델에서 Bilaterality(양반구성)의 역할로 옳은 것은?",
+    o:["주의 자원·처리 속도·기억·억제 통제를 증가시키는 보상 기제","단순한 노화의 부산물","인지 저하의 직접 원인","좌반구 손상의 신호"], a:0,
+    ex:"HAROLD에서 양반구 활성화는 주의 자원·처리 속도·기억·억제 통제를 증가시키기 위한 보상 기제다." },
+  { type:'mc', q:"Park & Reuter-Lorenz(2009)의 발견으로 옳은 것은?",
+    o:["전전두엽 양반구 활성화가 나이와 함께 증가한다","노인은 우반구만 사용한다","젊은이는 양반구를 사용한다","노화와 활성화는 무관하다"], a:0,
+    ex:"전전두엽 양반구 활성화(frontal bilaterality)는 나이와 함께 증가하며, 노인은 추가적 우반구 활성화를 보인다." },
+  { type:'ox', q:"STAC 모델에서 보상은 오직 노화에 따른 뇌 손상에만 국한된 반응이다.",
+    o:["O","X"], a:1, ex:"STAC에서 보상은 노화 손상에 국한되지 않으며, 뇌가 일반적으로 도전에 반응하는 방식이다." },
+  { type:'mc', q:"노화 모델 연구의 현재 한계로 옳은 것은?",
+    o:["이미 완전한 이론으로 확립되었다","아직 초기 발전 단계로, 증가된 활성화 패턴의 적응성에 대한 확정적 결론을 내릴 수 없다","모든 결론이 확정되었다","연구가 중단되었다"], a:1,
+    ex:"인지 노화·보상 기제 이론은 아직 초기 발전 단계로, 관찰된 활성화 패턴의 적응성·기능성에 대한 확정적 결론을 내릴 수 없다." },
+  { type:'mc', q:"VTA(복측피개영역, Ventral Tegmental Area)의 역할로 옳은 것은?",
+    o:["중뇌 도파민 뉴런 집단으로, 예측이 바뀔 때 phasic firing이 두드러짐(엔진 역할)","단서에 동기 가치를 부여하는 가속 페달","기억 저장","감각 중계"], a:0,
+    ex:"VTA는 중뇌 도파민 뉴런 집단으로 '예측이 바뀔 때' phasic firing이 두드러진다(엔진). NAcc가 동기 가치를 부여하는 가속 페달이다." },
+  { type:'mc', q:"NAcc(측좌핵, Nucleus Accumbens)의 역할로 옳은 것은?",
+    o:["도파민 뉴런 집단(엔진)","단서(cue)에 동기 가치(incentive salience)를 부여하는 가속 페달","감각 신호 중계","호르몬 분비"], a:1,
+    ex:"NAcc는 단서에 동기 가치(incentive salience)를 부여해 접근·노력·행동을 가속하는 '가속 페달' 역할을 한다." },
+  { type:'ox', q:"Incentive Sensitization은 반복 노출로 '원함(Wanting)'이 과잉 증폭되는 현상이다.",
+    o:["O","X"], a:0, ex:"Incentive Sensitization은 단서가 과잉 동기를 만들어 '원함'이 과잉 증폭되는 현상이다(쾌락은 그대로거나 감소해도 가능)." },
+  { type:'mc', q:"Knutson et al.(2001) MID(Monetary Incentive Delay) 과제의 핵심 발견은?",
+    o:["보상 그 자체에서 NAcc가 가장 크게 반응했다","보상보다 '기대(Cue)' 단계에서 NAcc 활성화가 먼저 폭발했다","NAcc는 활성화되지 않았다","결과 단계에서만 NAcc가 반응했다"], a:1,
+    ex:"보상 그 자체보다 '기대(Cue)' 단계에서 NAcc 활성화가 먼저 폭발했다('배송 중' 알림에 심장이 먼저 반응하는 이유)." },
+  { type:'mc', q:"Maier et al.(2015) 스트레스(냉압) 실험의 신경 기전으로 옳은 것은?",
+    o:["스트레스 시 DLPFC↔vmPFC 연결이 강화된다","스트레스 시 DLPFC↔vmPFC 연결이 약화(분리)되어 즉각적 맛 선택이 증가한다","스트레스는 선택에 영향을 주지 않는다","스트레스 시 건강한 선택이 증가한다"], a:1,
+    ex:"스트레스 조건에서 DLPFC↔vmPFC 연결이 약화되어 맛(즉각)↑·건강(장기)↓로 선택 가중치가 바뀌었다." },
+  { type:'ox', q:"다크 패턴 중 '무한 스크롤/자동 재생'은 ACC의 개입 타이밍을 상실시킨다.",
+    o:["O","X"], a:0, ex:"무한 스크롤/자동 재생은 '종료 신호'를 제거해 '끝 없음'을 만들고, ACC(경고등) 개입 타이밍을 상실시킨다." },
+  { type:'mc', q:"신경가소성 LEVEL 2(뉴런 레벨)에 대한 설명으로 옳은 것은?",
+    o:["성인 뇌에서는 새로운 뉴런이 생기지 않는다","성인 뇌에서도 새 뉴런 생성(특히 해마, Neurogenesis)이 가능하다","뉴런 수는 출생 시 고정된다","뉴런은 운동과 무관하게 생성된다"], a:1,
+    ex:"성인 두뇌에서도 특히 해마에서 새로운 뉴런 생성(Neurogenesis)이 일어나며, 운동·학습·새로운 경험이 촉진한다." },
+  { type:'mc', q:"런던 택시기사 연구가 보여주는 신경가소성의 예는?",
+    o:["공간기억을 담당하는 해마가 더 크다","전두엽이 작아진다","소뇌가 커진다","편도체가 사라진다"], a:0,
+    ex:"런던 택시기사는 공간기억을 담당하는 해마가 더 컸으며, 이는 구조적(Level 3) 가소성의 예다." },
+  { type:'ox', q:"중독은 도덕적 타락이 아니라 예측-학습 시스템의 오작동으로 이해된다.",
+    o:["O","X"], a:0, ex:"중독은 '도덕적 타락'이 아니라 단서-회로-행동이 자동화되어 멈춤이 어려워지는 예측-학습 시스템의 오작동이다." },
+  { type:'mc', q:"뉴로마케팅(NeuroMarketing)의 정의로 옳은 것은?",
+    o:["설문조사만으로 소비자를 분석하는 학문","신경과학 기술을 통해 소비자 반응을 탐색하고 마케팅 전략을 개발하는 학문","광고 카피만 연구하는 학문","제품 가격만 결정하는 기법"], a:1,
+    ex:"뉴로마케팅은 신경과학 기술로 소비자의 감정·관심·기억·판단 등 반응을 이해하고 마케팅 효과를 극대화하는 학문이다." },
+  { type:'mc', q:"호모 에코노미쿠스(합리적 경제인)의 특징이 아닌 것은?",
+    o:["완전한 지식 소유 및 정보 접근","욕구 충족을 위한 개인주의와 이기심","항상 냉정·냉철하게 판단","감정에 휩쓸려 비일관적으로 선택"], a:3,
+    ex:"호모 에코노미쿠스는 완전한 정보, 이기심, 냉정함, 합리적·일관된 선택이 특징이다. 감정에 휩쓸린다는 것은 반대 개념이다." },
+  { type:'ox', q:"제한된 합리성(Bounded Rationality)은 Herbert Simon이 제시한 개념이다.",
+    o:["O","X"], a:0, ex:"제한된 합리성은 Herbert Simon이 제시했으며, 인지 능력의 한계로 적당히 합리적인 수준에서 의사결정한다는 개념이다." },
+  { type:'mc', q:"넛지(Nudge) 이론을 필두로 행동경제학을 체계화한 공로로 2017년 노벨 경제학상을 받은 학자는?",
+    o:["Daniel Kahneman","Robert Shiller","Richard Thaler","Herbert Simon"], a:2,
+    ex:"Richard Thaler(2017)가 넛지 이론을 필두로 행동경제학을 학문적으로 정립한 공로로 노벨 경제학상을 받았다." },
+  { type:'mc', q:"소유 효과(Endowment Effect)의 예로 옳은 것은?",
+    o:["100% 환불보장에도 구매 후 환불 요청이 많지 않음","비싼 모델부터 보여주기","돈의 출처에 따라 가치를 다르게 매김","최근 시장 동향에 과민 반응"], a:0,
+    ex:"소유 효과는 내가 소유한 물건의 가치를 더 크게 느끼는 현상으로, 100% 환불보장에도 환불 요청이 적은 것이 예다." },
+  { type:'ox', q:"닻 내림 효과(Anchoring Effect)는 처음 본 가격이 기준점이 되어 이후 사고 범위가 제한되는 현상이다.",
+    o:["O","X"], a:0, ex:"닻 내림 효과는 주관적 기준점(처음 본 가격 등)을 중심으로 사고 범위가 제한되는 현상이다(예: 비싼 모델부터 보여주기)." },
+  { type:'mc', q:"최후통첩 게임(Sanfey et al., 2003)에서 20% 이하의 제안에 대한 반응자의 전형적 행동은?",
+    o:["대부분 수용한다","거부하는 경우가 많다(합리적 의사결정을 하지 않음)","항상 협상한다","무시한다"], a:1,
+    ex:"20% 이하의 불공정한 제안은 거부하는 경우가 많아, 합리적 이익 추구 선택을 하지 않는다(섬엽 활성화 증가)." },
+  { type:'mc', q:"McClure et al.(2004) Intertemporal Choice 연구에서 즉각 보상에 민감한 뇌 영역이 아닌 것은?",
+    o:["복측 선조체(VStr)","Medial OFC","Medial PFC","소뇌(Cerebellum)"], a:3,
+    ex:"즉각 보상에 민감한 영역은 VStr, Medial OFC, Medial PFC, 후대상피질이다. 소뇌는 해당하지 않는다." },
+  { type:'mc', q:"Jin et al. tDCS 연구에서 좌반구 DLPFC ANODAL(+) 자극의 효과는?",
+    o:["인지 능력 향상 → 자산 버블 감소","시장 변동성에 동조","아무 효과 없음","자산 버블 증가"], a:0,
+    ex:"좌반구 DLPFC ANODAL(+) 자극은 작업기억 등 인지 능력을 향상시켜 가격 예측이 신중해지고 자산 버블이 감소했다." },
+  { type:'mc', q:"신경재무학(NeuroFinance)의 정의로 옳은 것은?",
+    o:["신경과학 기법으로 인간 심리행동을 중심으로 금융결정을 이해하는 학문","주식 차트만 분석하는 기법","광고 효과만 측정하는 학문","뇌 수술 기법 연구"], a:0,
+    ex:"신경재무학은 신경과학 기법으로 투자자의 행동과 의사결정 방식을 이해·분석하고 투자 결정 방향을 제시하는 학문이다." },
+],
+/* ====================== SET 3 ====================== */
+3: [
+  { type:'ox', q:"알츠하이머 치매에서는 뇌의 넓은 영역에 베타 아밀로이드 침착과 타우 단백질 다발이 축적된다.",
+    o:["O","X"], a:0, ex:"알츠하이머는 뇌의 넓은 영역에서 비정상적 베타 아밀로이드 침착과 타우 다발 축적, 신경염증을 유발한다." },
+  { type:'mc', q:"전두측두엽 치매(Frontotemporal)의 주된 진단 연령대로 옳은 것은?",
+    o:["20~30대","45~64세","70세 이상","10대"], a:1,
+    ex:"전두측두엽 치매는 주로 45~64세에 진단되며, 행동·언어 문제가 대표적이다." },
+  { type:'mc', q:"루이 소체(Lewy Body) 치매의 원인이 되는 비정상 침착 단백질은?",
+    o:["베타 아밀로이드","알파시누클레인(alpha-synuclein)","헌팅틴","FMRP"], a:1,
+    ex:"루이 소체 치매는 알파시누클레인 단백질의 비정상 침착이 미토콘드리아·리소좀 기능 장애를 유발해 발생한다." },
+  { type:'mc', q:"복합적 치매(Mixed Dementia)에 대한 설명으로 옳은 것은?",
+    o:["단일 원인만 작용한다","두 개 이상의 유발요소가 함께 작용한다","치매가 아니다","아동에게만 발생한다"], a:1,
+    ex:"복합적 치매는 두 개 이상의 유발요소(예: 알츠하이머 + 혈관성)가 함께 작용하는 치매다." },
+  { type:'ox', q:"경도인지장애(MCI) 환자의 약 80%가 6년 안에 치매로 진단된다.",
+    o:["O","X"], a:0, ex:"MCI 환자 중 약 80%가 6년 안에 치매로 진단된다(일반인은 1~2%)." },
+  { type:'mc', q:"Tau PET 병기에서 신피질로 tau가 확산되어 증상기(임상 3 이상)에 해당하는 단계는?",
+    o:["Stage A","Stage B","Stage C","Stage 0"], a:2,
+    ex:"Stage C는 신피질로 tau가 확산되는 증상기(임상 3 이상)다. Stage D는 광범위 tau + 심한 신경퇴행(고도 증상기)이다." },
+  { type:'mc', q:"혈액 기반 알츠하이머 진단의 핵심 바이오마커로 옳은 것은?",
+    o:["p-tau217/Aβ42 비율","혈당","콜레스테롤","헤모글로빈"], a:0,
+    ex:"혈액 기반 핵심 바이오마커는 p-tau217/Aβ42 비율, p-tau217 단독 농도, %p-tau217이며 증상 발현 최대 20년 전부터 변화를 감지한다." },
+  { type:'mc', q:"알츠하이머 병을 최초로 기술한 인물은?",
+    o:["어거스트 데터","알로이스 알츠하이머","Braak","Thal"], a:1,
+    ex:"독일의 의사·신경병리학자 알로이스 알츠하이머가 알츠하이머 병을 최초로 기술했다." },
+  { type:'ox', q:"어거스트 데터(Auguste Deter)는 최초로 알츠하이머 병을 진단받은 환자다.",
+    o:["O","X"], a:0, ex:"어거스트 데터는 최초로 알츠하이머 병을 진단받은 환자다." },
+  { type:'mc', q:"신경염증에서 Aβ에 반응하여 활성화되는 세포로 옳은 것은?",
+    o:["적혈구","미세아교세포(microglia)와 별아교세포(astrocyte)","근육세포","간세포"], a:1,
+    ex:"미세아교세포와 별아교세포가 Aβ에 반응해 활성화되며 염증성 사이토카인(IL-1β, TNF-α)을 분비한다." },
+  { type:'mc', q:"소뇌(Cerebellum)의 주요 기능으로 옳은 것은?",
+    o:["자발적 운동 조절과 신체 평형 유지","후각 처리","언어 생성","감각 중계"], a:0,
+    ex:"소뇌는 대뇌 기능을 보조하며 자발적 운동 조절과 신체 평형 유지를 담당하는 운동기능중추다." },
+  { type:'ox', q:"전두엽(Frontal lobe)은 집행기능, 작업기억, 표현 언어/문법과 관련된다.",
+    o:["O","X"], a:0, ex:"전두엽은 집행기능, 사고력, 정서조절, 주의통제, 작업기억, 표현 언어/문법과 관련된다." },
+  { type:'mc', q:"두정엽(Parietal lobe)의 기능으로 옳은 것은?",
+    o:["촉각·공간·감각 기능과 산술기능(수감각)","후각 처리","청각 일차 처리","운동 명령 생성만"], a:0,
+    ex:"두정엽은 촉각과 운동 중추, 주의 이동, 공간·감각 기능, 산술기능(수감각)을 담당한다." },
+  { type:'mc', q:"영아기 뇌 발달에서 해마(hippocampus)의 성장 특징으로 옳은 것은?",
+    o:["다른 구조에 비해 느리게 성장한다","가장 빠르게 성장한다","출생 시 완성된다","성장하지 않는다"], a:0,
+    ex:"시상·편도체 등 피질 하 영역은 생후 1년에 급격히 성장하지만, 해마는 다른 구조에 비해 느리게 성장한다." },
+  { type:'ox', q:"5개월 영아는 사람의 목소리에 반응하는 뇌 영역(posterior superior temporal sulcus)이 활성화된다.",
+    o:["O","X"], a:0, ex:"5개월 영아는 사람의 목소리에 반응하는 pSTS가 활성화되며(Lloyd-Fox et al.), 사회적 두뇌가 발달 초기부터 기능함을 보인다." },
+  { type:'mc', q:"PING 연구(Pediatric Imaging, Neurocognition and Genetics)에 대한 설명으로 옳은 것은?",
+    o:["3~20세 1400여 명 대상 두뇌 영상+행동+유전 대규모 발달 연구","노인 대상 치매 연구","쥐 대상 실험","단일 사례 연구"], a:0,
+    ex:"PING은 3~20세 1400여 명을 대상으로 두뇌 영상·표준화 행동 측정·유전 정보를 활용한 대규모 두뇌 발달 연구다." },
+  { type:'mc', q:"청소년기 후반 전전두피질 두께 감소와 유의미한 상관을 보이는 것은?",
+    o:["지능(Shaw, 2006)·시각작업기억(VWM)","신장","체중","시력"], a:0,
+    ex:"청소년기 후반 전전두피질 두께 감소는 지능(Shaw, 2006)과 시각작업기억(VWM, Tamnes, 2013)과 유의미한 상관을 보인다." },
+  { type:'mc', q:"DSM-5 의사소통장애(Communication Disorder)에 해당하지 않는 것은?",
+    o:["언어장애","발음장애","아동기-발생 유창성 장애(말더듬)","자폐 스펙트럼 장애"], a:3,
+    ex:"의사소통장애에는 언어장애·발음장애·아동기 발생 유창성 장애(말더듬)·사회적 의사소통 장애가 포함된다. 자폐는 별도 유형이다." },
+  { type:'ox', q:"매튜효과상 읽기 능력이 떨어지는 아동과 뛰어난 아동의 격차는 시간이 갈수록 줄어든다.",
+    o:["O","X"], a:1, ex:"반대다. 매튜효과는 시간이 지날수록 읽기 능력 격차가 점점 커지는 현상이다." },
+  { type:'mc', q:"읽기장애의 성차로 옳은 것은?",
+    o:["여 > 남 (3.5 : 1)","남 > 여 (약 3.5 : 1)","성차 없음","여성에게만 발생"], a:1,
+    ex:"읽기장애는 남성 > 여성으로 약 3.5 : 1로 추정되며 ADHD와의 동시발생률도 보고된다." },
+  { type:'mc', q:"후두-측두 영역(Occipital-temporal area)의 읽기 관련 기능은?",
+    o:["빠른 단어재인(글 읽을 때 단어를 알아채는 것)","단어분석","음성학적 처리","수 계산"], a:0,
+    ex:"후두-측두 영역은 빠른 단어재인에 관여하며, 읽기 능력이 뛰어난 사람에게서 더 활성화된다." },
+  { type:'ox', q:"ADHD를 초기 기술한 George Still은 '도덕적 통제력의 결함'으로 설명했다.",
+    o:["O","X"], a:0, ex:"George Still은 ADHD를 도덕적 통제력에 결함이 있고 부주의·충동·과잉반응을 보이는 일군의 소년들로 초기 기술했다." },
+  { type:'mc', q:"ADHD 유병률 한국 통계로 옳은 것은?",
+    o:["초등학생 약 13%, 중·고등학생 약 7%","초등학생 1%, 중·고등학생 0.5%","전 연령 50%","유병률 보고 없음"], a:0,
+    ex:"한국 ADHD 유병률은 초등학생 약 13%, 중·고등학생 약 7%로 추정된다." },
+  { type:'mc', q:"ADHD 임상 표본에서의 성비로 옳은 것은?",
+    o:["남:여 = 1:1","남:여 = 4:1","여:남 = 4:1","남:여 = 1:2"], a:1,
+    ex:"일반 모집단에서 ADHD 성비는 2:1~3:1(남:여), 임상 표본에서는 남:여 = 4:1이다." },
+  { type:'mc', q:"FMR1 유전자가 정상 발현될 때 생성되며, 시냅스 발달·학습·기억에 필수적인 단백질은?",
+    o:["FMRP","타우","APP","GFAP"], a:0,
+    ex:"FMRP(Fragile X Mental Retardation Protein)는 FMR1 유전자가 정상 발현될 때 생성되며 뇌에 분포해 시냅스 발달·학습·기억에 필수적이다." },
+  { type:'mc', q:"PFC(전전두엽)의 기능으로 옳지 않은 것은?",
+    o:["집행기능(Executive function)","작업기억(Working memory)","장기기억(Long-term memory)","신체 평형 유지"], a:3,
+    ex:"PFC는 집행기능·작업기억·장기기억과 관련된다. 신체 평형 유지는 소뇌의 기능이다." },
+  { type:'ox', q:"Buckner et al.(2004)은 의도적 장기기억 부호화 동안 전전두엽의 Underrecruitment(과소 동원)를 발견했다.",
+    o:["O","X"], a:0, ex:"Buckner et al.(2004)은 의도적 장기기억 부호화 수행 동안 전전두엽의 Underrecruitment(과소 동원)를 발견했다." },
+  { type:'mc', q:"HAROLD의 정확한 영문 풀이는?",
+    o:["Hemispheric Asymmetry Reduction in OLDer adults","High Activation Region of Older Lobe Development","Hemodynamic Aging Response of Lateral Dopamine","Higher Arousal Related to OLD"], a:0,
+    ex:"HAROLD = Hemispheric Asymmetry Reduction in OLDer adults(노인에게서 나타나는 반구 비대칭의 감소)." },
+  { type:'mc', q:"Otsuka et al.(2006) 연구에서 발견된 것은?",
+    o:["언어적 작업기억 수행 동안 노인의 ACC 저활성화와 작업기억 저조의 상관","해마 비대","소뇌 위축","편도체 과활성"], a:0,
+    ex:"Otsuka et al.(2006)은 언어적 작업기억 과제 동안 ACC 활성화의 연령 관련 차이와, 노인의 ACC 저활성화-작업기억 저조 간 상관을 발견했다." },
+  { type:'ox', q:"노인의 양반구 활성화에 대한 'BAD 해석'은 비효율적 억제 기제라는 관점이다.",
+    o:["O","X"], a:0, ex:"GOOD 해석은 보상 기제, BAD 해석은 비효율적 억제 기제라는 관점이다." },
+  { type:'mc', q:"CRUNCH 관련 연구(Cappell et al., 2009)에서 고령자가 우측 DLPFC 활성화를 더 보인 조건은?",
+    o:["낮은 과제 부하(쉬운 조건)","높은 과제 부하(예: 7글자 조건)","휴식 상태","수면 중"], a:1,
+    ex:"고령자는 높은 과제 부하(7글자 조건)에서 우측 DLPFC 활성화를 더 보여, CRUNCH의 보상적 추가 신경망 동원을 뒷받침했다." },
+  { type:'mc', q:"중뇌변연계 경로(Mesolimbic Pathway)의 핵심 구성요소는?",
+    o:["VTA와 NAcc","해마와 편도체","소뇌와 교뇌","후두엽과 측두엽"], a:0,
+    ex:"중뇌변연계 경로의 핵심 구성요소는 VTA(도파민 뉴런)와 NAcc(측좌핵)이며 생존에 필수적인 행동에 즐거움을 부여한다." },
+  { type:'ox', q:"학습이 진행되면 도파민 반응은 보상보다 '단서(Cue)'로 앞당겨진다(temporal transfer).",
+    o:["O","X"], a:0, ex:"처음엔 보상에 반응하던 도파민이 학습 후엔 '단서'로 반응이 앞당겨진다(temporal transfer)." },
+  { type:'mc', q:"Berridge의 'Liking vs Wanting'에서 도파민 저하·차단 시 크게 감소하는 것은?",
+    o:["Liking(좋아함)","Wanting(원함/추구)","둘 다 사라짐","둘 다 증가"], a:1,
+    ex:"도파민 저하·차단 시 Wanting(원함/추구)이 크게 감소하지만, Liking(좋아함) 반응은 남을 수 있다." },
+  { type:'mc', q:"전두엽 4대 모듈(Menon, 2021) 중 ACC(전측 대상 피질)의 기능은?",
+    o:["처리 용량/작업기억","멈춤(억제) 트리거","충돌·오류 감지(경고등)","가치·선호·감정 반영"], a:2,
+    ex:"ACC는 충돌·오류 감지(경고등) 역할을 한다. DLPFC=처리 용량, IFG=정지 버튼, vmPFC=가치 계산기." },
+  { type:'mc', q:"전두엽 4대 모듈 중 가치·선호·감정을 반영하는 '가치 계산기' 역할을 하는 영역은?",
+    o:["DLPFC","IFG","ACC","vmPFC"], a:3,
+    ex:"vmPFC(복내측 전전두엽)는 가치·선호·감정을 반영하는 가치 계산기 역할을 한다." },
+  { type:'ox', q:"Chen et al.(2016) 연구에서 스마트폰 과사용 집단은 Go/No-Go 과제의 No-Go 정확도가 낮았다.",
+    o:["O","X"], a:0, ex:"과사용 집단은 No-Go 정확도가 낮았고(예: 0.79 vs 0.85), 억제 관련 ERP(N2/P3)에서 집단 차이를 보였다." },
+  { type:'mc', q:"신경가소성 LEVEL 1(시냅스 레벨)의 핵심 원리는?",
+    o:["반복된 행동 → 시냅스 강화(Hebbian Learning)","뉴런 수 고정","구조적 부피 변화","수초 소실"], a:0,
+    ex:"LEVEL 1(시냅스)은 반복된 행동이 해당 회로의 시냅스를 강화하는 헵의 법칙(fire together, wire together)이 핵심이다." },
+  { type:'mc', q:"Noble et al.(2015) 연구가 보여준 것은?",
+    o:["환경(가족 소득)이 대뇌피질 표면적과 상관, 저소득층에서 영향이 가장 큼","유전만이 뇌 구조를 결정","환경은 뇌 구조에 영향 없음","소득이 높을수록 표면적 감소"], a:0,
+    ex:"가족 소득과 대뇌피질 표면적의 상관을 분석해, 저소득층에서 소득 변화의 영향이 가장 컸다(환경이 뇌 구조를 물리적으로 변화시킴)." },
+  { type:'ox', q:"Valk et al.(2017) 연구에서 9개월간의 정신 훈련 개입이 뇌 구조 변화를 유도했다.",
+    o:["O","X"], a:0, ex:"Valk et al.(2017)은 9개월 정신 훈련 개입으로 주의·사회정서·사회인지 훈련별로 서로 다른 뇌 영역의 구조 변화를 관찰했다." },
+  { type:'mc', q:"신경경제학(NeuroEconomics)의 정의로 옳은 것은?",
+    o:["신경과학 연구로 경제학적 선택과 인간 뇌 활동 사이 상호작용을 탐구하는 학문","주가만 예측하는 학문","마케팅 광고만 연구","뇌 수술 기법 연구"], a:0,
+    ex:"신경경제학은 신경과학으로 경제학적 선택과 인간 뇌 활동의 상호작용을 탐구하며, 선택의 인지적 모순과 비합리성을 설명한다." },
+  { type:'mc', q:"미시경제학과 거시경제학의 구분으로 옳은 것은?",
+    o:["미시: 개별 소비자·생산자 / 거시: 국가 전체 경제 시스템","미시: 국가 경제 / 거시: 개인","둘은 동일하다","미시는 심리학, 거시는 생물학"], a:0,
+    ex:"미시경제학은 개별 소비자·생산자의 행동과 시장 상호작용을, 거시경제학은 국가 전체 경제 시스템(총생산·실업·인플레이션 등)을 연구한다." },
+  { type:'ox', q:"전망이론에서 사람들은 이익을 기대할 때 위험 추구, 손실을 기대할 때 위험 회피 경향을 보인다.",
+    o:["O","X"], a:1, ex:"반대다. 이익 기대 시 위험 회피(확실한 소액 선호), 손실 기대 시 위험 추구(불확실한 대손실 선호) 경향을 보인다." },
+  { type:'mc', q:"심리적 회계(Mental Accounting)의 예로 옳은 것은?",
+    o:["일상 지출용 통장 5만원과 여행경비 통장 5만원의 가치를 다르게 매김","비싼 모델부터 보여주기","최근 동향에 과민 반응","100% 환불보장에도 환불 적음"], a:0,
+    ex:"심리적 회계는 같은 금액이라도 돈의 출처·소비계획에 따라 가치를 다르게 매기는 현상이다." },
+  { type:'mc', q:"프레이밍 효과(Frame Effect)란?",
+    o:["선택지의 제시 방식·맥락에 따라 의사결정 성향이 달라지는 현상","소유한 물건을 더 비싸게 느끼는 현상","기준점에 사고가 갇히는 현상","최근 정보에 과민 반응"], a:0,
+    ex:"프레이밍 효과는 동일한 정보라도 제시되는 프레임(맥락)에 따라 선택이 달라지는 효과다." },
+  { type:'ox', q:"휴리스틱(Heuristics)은 빠르고 유용하지만 편향(오류)을 유발할 수 있는 인지적 지름길이다.",
+    o:["O","X"], a:0, ex:"휴리스틱은 제한된 시간·정보로 직관적으로 빠르게 판단하는 인지적 지름길로, 유용하지만 편향을 유발할 수 있다." },
+  { type:'mc', q:"대표성 휴리스틱(Representativeness Heuristics)의 정의로 옳은 것은?",
+    o:["임의의 한 특징이 집합의 특성을 대표한다고 간주해 빈도·확률을 평가","기억에서 잘 떠오르는 대상의 가능성을 높게 평가","초기 기준값을 설정 후 조정","감정에 따라 판단"], a:0,
+    ex:"대표성 휴리스틱은 임의의 한 특징이 집합의 특성을 대표한다고 간주하여 사건의 빈도·확률을 평가하는 것이다." },
+  { type:'mc', q:"가용성 휴리스틱(Availability Heuristics)의 정의로 옳은 것은?",
+    o:["기억에서 더 잘 떠오르는 대상에 대해 사건 가능성을 높게 평가","집합의 대표 특성으로 판단","초기값을 조정","집단 다수결을 따름"], a:0,
+    ex:"가용성 휴리스틱은 기억에서 더 잘 떠오르는 대상에 대해 사건의 가능성을 높게 평가하는 것이다." },
+  { type:'mc', q:"Liao et al.(2018) 테스토스테론과 Decoy Effect 연구 결과로 옳은 것은?",
+    o:["테스토스테론 처치 그룹이 더 일관된 선택을 했다","테스토스테론 처치 그룹이 덜 일관된 선택을 하고 타겟(미끼 유도) 옵션을 더 선택했다","테스토스테론은 효과가 없었다","Decoy Effect가 사라졌다"], a:1,
+    ex:"테스토스테론 처치 그룹은 덜 일관된 선택을 하고 타겟 옵션을 더 많이 선택해 Decoy Effect가 증가했다(직관적·자동화된 판단 경향)." },
+  { type:'ox', q:"시장효율가설(EMT)은 시장 참가자가 합리적으로 가능한 정보를 이용해 자산 시장이 효율적 균형에 있다고 가정한다.",
+    o:["O","X"], a:0, ex:"EMT(Efficient Market Theory)는 합리적 투자자가 모든 정보를 효율적으로 반영해 효용을 극대화하며, 비효율은 일시적이고 장기적으로 시장이 효율적으로 수렴한다고 가정한다." },
+],
+/* ====================== SET 4 ====================== */
+4: [
+  { type:'mc', q:"일반적 노화(Normal Aging)의 특징으로 옳지 않은 것은?",
+    o:["65세 이상의 약 40%가 기억력 감소를 경험한다","잊어버린 사실을 스스로 안다","일상생활 수행에 큰 방해가 되지 않는다","새로운 것을 배우거나 기억하는 것을 어렵게 만든다"], a:3,
+    ex:"일반적 노화는 새로운 학습·기억을 어렵게 하지 않는다. 그것은 치매의 특징이다." },
+  { type:'ox', q:"치매(Dementia)는 후천적으로 기억·언어·판단력 등 여러 영역의 인지기능이 감소하는 임상 증후군이다.",
+    o:["O","X"], a:0, ex:"치매는 뇌 질병·손상으로 일상생활을 방해하는 여러 영역의 인지기능 감퇴를 보이는 후천적 임상 증후군이다." },
+  { type:'mc', q:"Core 2(병기결정) 바이오마커(T₂)에 해당하는 것은?",
+    o:["Aβ42","p-tau217","MTBR-tau243, p-tau205","GFAP"], a:2,
+    ex:"Core 2(병기결정) T₂에는 MTBR-tau243, p-tau205, 비인산화 mid-region tau가 포함된다. Aβ42·p-tau217은 Core 1이다." },
+  { type:'mc', q:"Thal Aβ staging(Stage I~IV)이 나타내는 것은?",
+    o:["아밀로이드 베타 침착이 일어나는 뇌영역의 병 진행","타우 NFT 확산 패턴","백질 손상 정도","혈관 손상 정도"], a:0,
+    ex:"Thal Aβ staging(Stage I~IV)은 아밀로이드 베타 침착이 일어나는 뇌영역이 병 진행과 함께 달라지는 것을 단계화한 것이다." },
+  { type:'ox', q:"아밀로이드 베타는 인지 증상 발현보다 15~20년 전부터 뇌에 축적되기 시작한다.",
+    o:["O","X"], a:0, ex:"Aβ는 인지 증상 발현보다 15~20년 전부터 뇌에 축적되기 시작한다." },
+  { type:'mc', q:"알츠하이머 진단과정 3단계 중 1단계(선별검사)에서 사용하는 검사는?",
+    o:["CIST, K-MMSE, STQ","뇌 PET, MRI","요추천자","유전자 검사"], a:0,
+    ex:"1단계 선별검사는 CIST(인지선별검사), K-MMSE, STQ 등으로 인지저하자를 스크리닝한다. PET·MRI는 3단계 감별검사다." },
+  { type:'mc', q:"현재 알츠하이머 진단기준이 크게 의존하고 있는 기억 유형은?",
+    o:["절차 기억","일화적 기억(episodic memory)","의미 기억","감각 기억"], a:1,
+    ex:"현재 진단기준은 일화적 기억(episodic memory)에 크게 의존하지만, 일반 노화에서도 일화 기억 감소가 일어나 더 민감한 마커가 필요하다." },
+  { type:'mc', q:"디지털 표현형(Digital Phenotyping)에 대한 설명으로 옳은 것은?",
+    o:["스마트폰·웨어러블로 일상 행동을 수동적으로 수집, 임상 증상보다 수년 먼저 변화를 감지","요추천자로만 측정","증상 발현 후에만 측정 가능","뇌 절편 분석 기법"], a:0,
+    ex:"디지털 표현형은 스마트폰·웨어러블 센서로 일상 행동 데이터를 수동 수집하고 AI로 분석하며, 변화가 임상 증상보다 수년 먼저 나타난다." },
+  { type:'ox', q:"DMN 연결성은 임상증상이 없는 APOE4 보유자들에게서 낮게 나타나 조기 진단 마커가 될 수 있다.",
+    o:["O","X"], a:0, ex:"임상증상이 없는 APOE4 보유자들이 DMN 연결성이 낮아, 인지적 마커를 통한 조기 진단 가능성을 시사한다." },
+  { type:'mc', q:"콜린에스테라아제 억제제(Cholinesterase Inhibitors)의 작용 기전은?",
+    o:["아세틸콜린 분해를 막아 신경세포 간 신호전달을 촉진","아밀로이드를 직접 제거","도파민 분비 차단","NMDA 수용체 활성화"], a:0,
+    ex:"콜린에스테라아제 억제제는 아세틸콜린의 분해를 막아 신경세포 사이 신호전달을 촉진하는 증상 완화제다." },
+  { type:'mc', q:"출생 시(생후 2-3주) 신생아의 피질 부피는 성인 두뇌의 약 몇 %인가?",
+    o:["35%","50%","80%","90%"], a:0,
+    ex:"생후 2-3주 신생아의 피질 부피는 성인 두뇌의 약 35%다." },
+  { type:'ox', q:"6세 무렵 두뇌 크기는 성인 두뇌의 약 90%에 도달한다.",
+    o:["O","X"], a:0, ex:"두뇌 크기는 영유아기에 출생 시보다 4배 증가하고, 6세에 성인 두뇌 크기의 약 90%에 도달한다." },
+  { type:'mc', q:"Kharitonova et al.(2013) 연구에서 작업기억(WM) 수행 증진과 관련된 회질 두께 감소 영역은?",
+    o:["하부 전두피질과 전대상피질(ACC)","소뇌","후두엽","해마"], a:0,
+    ex:"하부 전두피질과 ACC에서의 회질 두께 감소가 WM 수행 증진과 관련됐다(연령 통제)." },
+  { type:'mc', q:"어린 아동이 청소년/성인보다 동일 과제 수행 시 보이는 특징으로 옳은 것은?",
+    o:["더 적은 신경망만 사용한다","더 많은 수의 신경망이 관여하고 넓은 뇌 부위가 활성화된다(비효율적 정보처리)","뇌가 거의 활성화되지 않는다","오직 전두엽만 사용한다"], a:1,
+    ex:"어린 아동은 동일 과제 수행 시 더 많은 신경망이 관여하고 넓은 부위가 과활성화되는 비효율적 정보처리를 보인다." },
+  { type:'ox', q:"청소년기에는 피질하 영역에서 선조체 부피가 감소하고 편도체 부피는 증가하는 경향이 있다.",
+    o:["O","X"], a:0, ex:"청소년기 보상·정서 시스템에서 회색질 두께·부피가 감소하지만, 피질하에서는 선조체 부피 감소·편도체 부피 증가가 나타난다." },
+  { type:'mc', q:"태아(임신 26주)에게서도 관찰되는 것은?",
+    o:["휴지 상태의 신경망","완전한 집행기능","성인 수준의 백질","언어 능력"], a:0,
+    ex:"Gao et al.(2015)에서 임신 26주 태아에게서도 휴지 상태의 신경망이 관찰됐다." },
+  { type:'mc', q:"간뇌(Diencephalon)를 구성하는 것은?",
+    o:["시상 + 시상하부","대뇌 + 소뇌","전두엽 + 측두엽","해마 + 편도체"], a:0,
+    ex:"간뇌는 시상(Thalamus)과 시상하부(Hypothalamus)로 구성된다." },
+  { type:'mc', q:"단어 수준의 읽기 장애(난독증)에서 나타나는 전형적 오류는?",
+    o:["b를 d로, was를 saw로 읽는 등 음소 구분 결함","문법만 틀림","수 계산만 틀림","듣기만 어려움"], a:0,
+    ex:"난독증은 기본적 읽기 기술 습득의 손상으로 b를 d로, was를 saw로 읽거나 음소 구분 능력에 결함을 보인다." },
+  { type:'ox', q:"읽기 '이해 문제' 유형은 단어를 소리내어 읽을 수는 있지만 텍스트의 내용을 이해하지 못하는 유형이다.",
+    o:["O","X"], a:0, ex:"이해 문제 유형은 단어 해독·음독은 가능하지만 내용을 이해하지 못하며, 형태론·통사론에서의 문제를 보인다." },
+  { type:'mc', q:"두정-측두 영역(Parietal-temporal area)의 읽기 관련 기능은?",
+    o:["음성학적 처리(시각·소리 통합)","빠른 단어재인","단어분석","수 계산"], a:0,
+    ex:"두정-측두 영역은 음성학적 처리와 관련되어 시각적 측면과 소리 측면을 통합한다." },
+  { type:'mc', q:"읽기장애에서 보상(Compensation)으로 더 많이 사용하는 뇌 부위는?",
+    o:["뇌의 앞부분(전두엽)과 우반구","소뇌","후두엽만","편도체"], a:0,
+    ex:"읽기장애인은 뇌의 앞부분과 우반구를 더 많이 사용함으로써 읽기 결함을 보완하는 대안 경로를 사용한다(Shaywitz & Shaywitz, 2003)." },
+  { type:'ox', q:"ADHD-I(주의력 결핍 우세형)는 조용한 ADHD로, 여아에게서 많이 나타나며 발견이 늦은 편이다.",
+    o:["O","X"], a:0, ex:"ADHD-I는 조용한 ADHD로 수동적·수줍음이 많고 여아에게서 많이 나타나며 발견 시기가 늦은(고학년) 편이다." },
+  { type:'mc', q:"취약 X 증후군(FXS) 남성에서 불안장애 동반 비율은 약 얼마인가?",
+    o:["약 10%","약 30%","약 86%","100%"], a:2,
+    ex:"FXS에서 남성 약 86%, 여성 약 80%가 불안장애를 동반하며, 자폐증은 약 30% 동반한다." },
+  { type:'mc', q:"FXS 증상 중 불안·사회정서 장애와 관련된 핵심 뇌 영역은?",
+    o:["변연계 — 편도체(Amygdala)","후두엽","소뇌","일차 운동피질"], a:0,
+    ex:"FXS의 불안·사회정서 장애는 변연계의 편도체(정서·기억 담당)와 관련되고, 산술·주의 장애는 두정엽/전전두엽과 관련된다." },
+  { type:'mc', q:"Imaging Genetics의 연구 접근(인과 경로)으로 옳은 것은?",
+    o:["유전자(Gene) → 세포(Cell) → 뇌 회로(Brain Circuit) → 정서·인지·행동","행동 → 유전자","혈액형 → 성격","환경 → 유전자 변형"], a:0,
+    ex:"Imaging genetics는 유전자→세포→뇌 회로→정서·인지·행동으로 이어지는 인과를 과학적으로 연구한다(혈액형-성격 같은 근거 없는 관계가 아님)." },
+  { type:'mc', q:"작업기억(Working Memory)의 정의로 옳은 것은?",
+    o:["정보의 일시적 저장 및 조작","장기간 정보 보관","감각 신호 중계","운동 명령 생성"], a:0,
+    ex:"작업기억은 정보의 일시적 저장 및 조작을 수반하며 주의 통제와 관련되고, 좌측 전전두엽과 연결된다." },
+  { type:'ox', q:"Schacter et al.(1996)은 장기기억 인출 동안 젊은 성인과 노인의 유사한 전두엽 활성화 패턴을 발견했다.",
+    o:["O","X"], a:0, ex:"Schacter et al.(1996)은 장기기억 인출 동안 YA와 OA의 유사한 전두엽 활성화 패턴을 발견했다." },
+  { type:'mc', q:"CRUNCH 모델에서 노인 뇌가 과제 수행 시 사용하는 두 가지 기제는?",
+    o:["동일 신경망의 더 많은 사용 / 보완적 과정 추가","좌반구만 사용 / 우반구만 사용","수면 / 휴식","감각 차단 / 운동 차단"], a:0,
+    ex:"CRUNCH에서 노인 뇌는 ① 동일 신경망의 더 많은 사용(more of the same)과 ② 보완적 과정 추가의 두 기제를 사용한다." },
+  { type:'mc', q:"STAC 모델의 발달 과정 설명으로 옳은 것은?",
+    o:["넓게 분산된 네트워크(비계)에서 더 집중적·최적화된 회로로 발전","집중된 회로에서 분산 네트워크로 퇴화","변화 없음","좌반구에서 우반구로 이동"], a:0,
+    ex:"STAC은 넓게 분산된 네트워크(비계)에서 더 집중적이고 최적화된 신경 영역 회로로 발전하며, 초기 비계가 이차 회로로 유지된다고 본다." },
+  { type:'ox', q:"HAROLD와 CRUNCH는 완전히 동일한 모델로, 둘 사이에 차이가 전혀 없다.",
+    o:["O","X"], a:1, ex:"HAROLD와 CRUNCH는 비슷하지만 상이하다. CRUNCH는 양반구 활성화가 보상의 유일한 형태가 아님을 시사한다." },
+  { type:'mc', q:"보상적 동원(Compensatory recruitment)이 적응적 신경 반응으로 적용되는 대상은?",
+    o:["젊은 사람, 노인, 도전적 과제를 수행하는 사람 모두","노인만","젊은이만","환자만"], a:0,
+    ex:"보상적 동원은 젊은 사람, 노인, 도전적 과제를 수행하는 사람 모두에게 적용되는 적응적 신경 반응으로 인식된다." },
+  { type:'mc', q:"보상 고속도로 회로의 순서로 옳은 것은?",
+    o:["단서(Cue) → VTA(도파민) → NAcc → 행동","행동 → NAcc → VTA → 단서","NAcc → 단서 → 행동 → VTA","VTA → 단서 → 행동 → NAcc"], a:0,
+    ex:"보상 회로는 단서(Cue) → VTA(도파민) → NAcc → 행동의 순서로 작동하며, 중독은 이 회로의 신호가 왜곡되는 상태다." },
+  { type:'ox', q:"도파민이 거의 없어도 정상적 '좋아함(Liking)' 반응(행복한 표정, 혀 날름거림 등)이 가능하다.",
+    o:["O","X"], a:0, ex:"Berridge의 맛 반응 실험에서 도파민이 거의 없어도 정상적 '좋아함' 반응이 가능했다. 도파민은 '원함'에 더 관여한다." },
+  { type:'mc', q:"Galván et al.(2006) 연구에서 청소년의 특징으로 옳은 것은?",
+    o:["측좌핵(NAcc) 활성 강도가 증가(회로는 성숙, 반응은 과민)","NAcc 활성이 전혀 없음","성인보다 차등 반응이 뛰어남","OFC가 완전히 성숙함"], a:0,
+    ex:"청소년은 NAcc 활성 강도가 증가했고(회로는 성숙·반응은 과민), OFC는 성인보다 아동에 가까운 분산된 활성 패턴을 보였다." },
+  { type:'mc', q:"중독에 대한 발달적 불균형에서 청소년의 상태를 비유한 표현은?",
+    o:["균형 잡힌 차","소형차","자전거 브레이크를 단 스포츠카(과열된 엔진 + 약한 브레이크)","엔진 없는 차"], a:2,
+    ex:"청소년은 과열된 엔진(과민한 NAcc)에 약한 브레이크(미성숙 PFC)를 단 '자전거 브레이크를 단 스포츠카'로 비유된다." },
+  { type:'ox', q:"급성 스트레스는 DLPFC↔vmPFC 연결을 강화시켜 자기조절을 돕는다.",
+    o:["O","X"], a:1, ex:"반대다. 급성 스트레스는 DLPFC↔vmPFC 연결을 약화(분리)시켜 충동적 선택을 증가시킨다(Maier et al., 2015)." },
+  { type:'mc', q:"다크 패턴 중 '희소성/마감임박'이 브레이크를 공격하는 방식은?",
+    o:["시간 압박('5분 후 종료')","능동적 선택 단계 건너뛰기","종료 신호 제거","주의 점유·각성 증가"], a:0,
+    ex:"'희소성/마감임박'은 시간 압박('5분 후 종료')으로 조절 회로를 무력화한다. '자동결제'는 선택 단계 건너뛰기, '무한 스크롤'은 종료 신호 제거다." },
+  { type:'mc', q:"쥐 공원(Rat Park) 실험의 핵심 결론은?",
+    o:["환경의 차이가 중독의 차이를 만든다","유전이 중독을 결정한다","모르핀은 중독성이 없다","고립이 중독을 줄인다"], a:0,
+    ex:"고립된 쥐는 모르핀을 19배 더 소비했고, 쥐 공원으로 옮기자 소비가 감소했다. 환경(연결)의 차이가 중독의 차이를 만든다." },
+  { type:'mc', q:"신경가소성 원리 중 '사용하지 않으면 잃는다(Use it or lose it)'에 해당하는 것은?",
+    o:["시냅스 가지치기(Synaptic Pruning)","수면(기억 응고화)","주의 집중","운동(BDNF)"], a:0,
+    ex:"효율성의 원칙인 시냅스 가지치기는 '사용하지 않으면 잃는다'로, 사용하지 않는 길이 폐쇄·퇴화된다." },
+  { type:'ox', q:"한국 공정위는 2023년 온라인 다크패턴 자율관리 가이드라인(4개 범주·19개 세부 유형)을 제시했다.",
+    o:["O","X"], a:0, ex:"한국 공정위는 2023년 온라인 다크패턴 자율관리 가이드라인을 4개 범주·19개 세부 유형으로 제시했다." },
+  { type:'mc', q:"다음 중 뉴로마케팅의 특징으로 옳지 않은 것은?",
+    o:["감정·인지·행동의 심리적 요인을 파악해 고객 인사이트를 도출","기존 자기보고식 설문조사에만 전적으로 의존","fMRI·EEG·Eye-Tracking 기술을 활용","내면적 니즈와 욕구를 탐색"], a:1,
+    ex:"뉴로마케팅은 자기보고식 자료 수집의 '한계를 극복'하는 것이 특징이다. 설문조사에만 의존한다는 것은 틀렸다." },
+  { type:'mc', q:"EEG(뇌파)의 마케팅 활용으로 옳은 것은?",
+    o:["뇌파 신호 분석으로 호/불호에 대한 인지·정서 판별(기계학습 활용)","시선의 이동만 추적","혈류량만 측정","근육 움직임 측정"], a:0,
+    ex:"EEG는 뇌파 신호 분석을 통해 호/불호에 대한 인지적·정서적 판단을 판별하며 기계학습을 활용한다." },
+  { type:'ox', q:"fMRI는 자연스러운 소비 의사결정 상황과 다르고 환경적 제약이 많다는 단점이 있다.",
+    o:["O","X"], a:0, ex:"fMRI는 정교한 뇌신경신호 분석이 가능하다는 장점이 있지만, 실험 셋팅이 자연스러운 소비 상황과 다르고 환경적 제약이 많다는 단점이 있다." },
+  { type:'mc', q:"아모레퍼시픽 뉴로마케팅 국내 사례로 옳은 것은?",
+    o:["색조화장품 사용 여성의 뇌파를 측정해 감성 정보를 파악하고 맞춤형·UI 개선에 활용","자동차 브랜드명 선호도 조사","오토바이 디자인 선정","패스트푸드 메뉴 개발"], a:0,
+    ex:"아모레퍼시픽은 색조화장품 사용 여성의 뇌파 측정으로 감성 정보를 파악해 맞춤형 제품·선호도 조사·웹사이트 UI 개선에 활용했다." },
+  { type:'mc', q:"기대효용(Expected Utility)의 정의로 옳은 것은?",
+    o:["얻게 될 가능성 있는 [결과들의 가치 × 가능성]을 고려한 총 가치","소유물의 주관적 가치","최근 정보의 영향","집단 다수의 선택"], a:0,
+    ex:"기대효용은 얻게 될 가능성 있는 결과들의 가치와 가능성(확률)을 고려한 총 가치로, 의사결정 이론 = 확률이론 + 효용이론이다." },
+  { type:'ox', q:"행동경제학은 실증경제학의 한 분야로, 인간의 인지적 한계와 편견의 영향을 고려한다.",
+    o:["O","X"], a:0, ex:"행동경제학은 실증경제학의 한 분야로 경험적 방법론·실험적 인과관계 분석을 사용하며 인지적 한계·편견의 영향을 고려한다." },
+  { type:'mc', q:"확증편향(Confirmation Bias)의 정의로 옳은 것은?",
+    o:["자신의 믿음을 지지하는 증거를 선입견에 따라 선택적으로 탐색","최근 경험에 과도하게 반응","손실을 더 크게 느낌","집단 다수를 따름"], a:0,
+    ex:"확증편향은 자신의 믿음·가설을 지지·확인해주는 증거를 선입견에 따라 선택적으로 탐색하는 편향이다." },
+  { type:'mc', q:"Huettel et al.(2006)에서 Ambiguity > Risk로 유의미하게 큰 활성화를 보인 영역은?",
+    o:["Posterior Inferior Frontal Cortex(pIFC)","해마","소뇌","후두엽"], a:0,
+    ex:"Ambiguity 상황에서 pIFC가 Risk보다 유의미하게 큰 활성화를 보였고, pPAR은 Risk 선호도와 상관을 보였다." },
+  { type:'mc', q:"Coates & Herbert(2008) 연구 결과로 옳은 것은?",
+    o:["트레이더의 아침 테스토스테론 수치가 그날의 수익성을 예측","코르티솔이 수익을 보장","호르몬은 거래와 무관","테스토스테론이 위험 회피를 높임"], a:0,
+    ex:"트레이더의 아침 테스토스테론 수치가 그날의 수익성을 예측했고, 코르티솔은 거래 결과의 변동성·시장 변동성과 함께 상승했다." },
+  { type:'ox', q:"tDCS에서 ANODAL(+) 자극은 활성화, CATHODAL(−) 자극은 억제를 의미한다.",
+    o:["O","X"], a:0, ex:"tDCS는 ANODAL(+)=활성화, CATHODAL(−)=억제를 의미한다. 좌반구 DLPFC ANODAL 자극은 인지 능력을 향상시켜 자산 버블을 줄였다." },
+],
+};
+
+/* ===================== 진행 로직 ===================== */
+const LIMIT_SEC = 25 * 60;
+let QUESTIONS = [];
+let TOTAL = 0;
+let curSet = 1;
+let answers = [], flags = [];
+let cur = 0, remaining = LIMIT_SEC, timerId = null;
+
+function startExam(setNum){
+  curSet = setNum;
+  QUESTIONS = SETS[setNum];
+  TOTAL = QUESTIONS.length;
+  answers = new Array(TOTAL).fill(null);
+  flags = new Array(TOTAL).fill(false);
+  cur = 0; remaining = LIMIT_SEC;
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('examScreen').classList.remove('hidden');
+  document.getElementById('examTitle').textContent = `뇌와 나의 세계 — 기말고사 (세트 ${setNum})`;
+  document.getElementById('examSub').textContent = `시험 범위: 중간고사 이후 강의 | 총 ${TOTAL}문항`;
+  updateClock();
+  timerId = setInterval(tick, 1000);
+  renderQuestion();
+}
+
+function tick(){ remaining--; updateClock(); if(remaining<=0) finishExam(true); }
+function updateClock(){
+  const m=String(Math.floor(remaining/60)).padStart(2,'0');
+  const s=String(remaining%60).padStart(2,'0');
+  document.getElementById('clock').textContent=`${m}:${s}`;
+  document.getElementById('timerBox').classList.toggle('warn', remaining<=60);
+}
+
+function renderQuestion(){
+  const q=QUESTIONS[cur];
+  document.getElementById('progressText').textContent=`문항 ${cur+1} / ${TOTAL}`;
+  const tag=q.type==='ox'?'O / X':'객관식';
+  const isLast=cur===TOTAL-1;
+  let opts=q.o.map((opt,i)=>`<li><label><input type="radio" name="opt" value="${i}" ${answers[cur]===i?'checked':''} onclick="selectOpt(${i})"><span>${i+1}. ${opt}</span></label></li>`).join('');
+  document.getElementById('questionArea').innerHTML=`
+    <div class="qcard">
+      <div class="qmeta">
+        <div class="qnum">문제 <b>${cur+1}</b></div>
+        <div class="status">${answers[cur]===null?'아직 답하지 않음':'답함'}</div>
+        <div class="points">1.00 점 표시</div>
+        <div class="flag ${flags[cur]?'on':''}" onclick="toggleFlag()">🚩 문제 표시</div>
+      </div>
+      <div class="qbody">
+        <div class="qtext"><span class="qtype-tag">${tag}</span>${q.q}</div>
+        <ul class="options">${opts}</ul>
+      </div>
+    </div>
+    <div class="navrow"><button class="btn" onclick="nextQuestion()">${isLast?'시험 제출 ▣':'다음 페이지 ▶'}</button></div>`;
+}
+
+function selectOpt(i){ answers[cur]=i; document.querySelector('#questionArea .status').textContent='답함'; }
+function toggleFlag(){ flags[cur]=!flags[cur]; renderQuestion(); }
+
+function nextQuestion(){
+  if(answers[cur]===null){
+    if(!confirm('이 문항에 답하지 않았습니다. 한 번 넘어가면 되돌아올 수 없습니다.\n그래도 다음으로 진행할까요?')) return;
+  }
+  if(cur===TOTAL-1){
+    if(confirm('시험을 제출하시겠습니까? 제출 후에는 수정할 수 없습니다.')) finishExam(false);
+    return;
+  }
+  cur++; renderQuestion();
+}
+
+function finishExam(auto){
+  clearInterval(timerId);
+  if(auto) alert('응시 시간(25분)이 종료되어 시험이 자동 마감되었습니다.');
+  let correct=0;
+  QUESTIONS.forEach((q,i)=>{ if(answers[i]===q.a) correct++; });
+  const pct=Math.round(correct/TOTAL*100);
+  const used=LIMIT_SEC-remaining, um=Math.floor(used/60), us=used%60;
+  document.getElementById('examScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  document.getElementById('resultTitle').textContent=`채점 결과 — 세트 ${curSet}`;
+  document.getElementById('scoreText').textContent=`${correct} / ${TOTAL}`;
+  document.getElementById('pctText').textContent=`정답률 ${pct}%`;
+  document.getElementById('timeUsedText').textContent=`소요 시간 ${um}분 ${us}초`;
+  window.scrollTo(0,0);
+  renderReview();
+}
+
+function renderReview(){
+  const filter=document.querySelector('input[name="filter"]:checked').value;
+  let html='';
+  QUESTIONS.forEach((q,i)=>{
+    const userA=answers[i], isCorrect=userA===q.a;
+    if(filter==='wrong'&&isCorrect) return;
+    const tag=q.type==='ox'?'O / X':'객관식';
+    let opts=q.o.map((opt,k)=>{
+      let mark='';
+      if(k===q.a) mark='<span class="opt-mark correct">✔</span>';
+      else if(k===userA&&!isCorrect) mark='<span class="opt-mark wrong">✘ (내 선택)</span>';
+      return `<li><label><input type="radio" disabled ${k===userA?'checked':''}><span>${k+1}. ${opt}</span>${mark}</label></li>`;
+    }).join('');
+    const statusCls=userA===null?'wrong':(isCorrect?'correct':'wrong');
+    const statusTxt=userA===null?'미응답':(isCorrect?'정답':'오답');
+    html+=`
+      <div class="qcard">
+        <div class="qmeta"><div class="qnum">문제 <b>${i+1}</b></div><div class="status ${statusCls}">${statusTxt}</div><div class="points">${isCorrect?'1.00':'0.00'} / 1.00 점</div></div>
+        <div class="qbody"><div class="qtext"><span class="qtype-tag">${tag}</span>${q.q}</div><ul class="options">${opts}</ul></div>
+      </div>
+      <div class="answerbox">정답 : ${q.o[q.a]}</div>
+      <div class="explainbox"><b>해설</b> &nbsp;${q.ex}</div>`;
+  });
+  if(html==='') html='<div class="explainbox">틀린 문항이 없습니다. 완벽합니다! 🎉</div>';
+  document.getElementById('reviewArea').innerHTML=html;
+}
+</script>
+</body>
+</html>
